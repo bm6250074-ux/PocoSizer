@@ -11,6 +11,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Unzip project
+        run: |
+          mkdir -p project
+          unzip -q -o *.zip -d project
+          DIR=$(dirname "$(find project -name settings.gradle | head -n 1)")
+          echo "PROJECT_DIR=$DIR" >> "$GITHUB_ENV"
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -21,9 +28,10 @@ jobs:
           gradle-version: 8.9
 
       - name: Build release APK
+        working-directory: ${{ env.PROJECT_DIR }}
         run: gradle :app:assembleRelease --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
           name: PocoSizerLite
-          path: app/build/outputs/apk/release/*.apk
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/release/*.apk
